@@ -1,6 +1,6 @@
 # stripe-to-zugferd
 
-Turn Stripe `invoice.finalized` webhooks into XSD-verified **ZUGFeRD 2.3**, **Factur-X 1.07**, **XRechnung 3.0**, and **Peppol BIS Billing 3.0** EU e-invoices.
+Turn Stripe `invoice.finalized` webhooks into XSD-verified **ZUGFeRD 2.5**, **Factur-X 1.09**, **XRechnung 3.0**, and **Peppol BIS Billing 3.0** EU e-invoices.
 
 Includes ready-to-run **Node.js (Express)** and **Python (FastAPI)** webhook handlers, realistic Stripe invoice fixtures, EU VAT mapping (standard rates, cross-border Reverse Charge `AE`, French SIRET, credit notes `381`), and a free live dry-run powered by [FacturMint](https://facturmint.com/solutions/stripe-einvoicing).
 
@@ -53,8 +53,8 @@ When `OUTPUT_FORMAT=auto` (the default), the mapper chooses the right EU profile
 | Condition | Output Format | Standard |
 | :--- | :--- | :--- |
 | `metadata.buyer_reference` matches a German Leitweg-ID (`^\d{2,12}-\d{1,30}-\d{2}$`) | `xrechnung_ubl` | XRechnung 3.0 (UBL 2.1 XML) |
-| Buyer country is `FR` | `facturx_en16931` | Factur-X 1.07 (PDF/A-3) |
-| Buyer country is `DE` or `AT` | `zugferd_en16931` | ZUGFeRD 2.3 (PDF/A-3) |
+| Buyer country is `FR` | `facturx_en16931` | Factur-X 1.09 (PDF/A-3) |
+| Buyer country is `DE` or `AT` | `zugferd_en16931` | ZUGFeRD 2.5 (PDF/A-3) |
 | Any other country | `peppol_bis_3` | Peppol BIS Billing 3.0 (UBL 2.1 XML) |
 
 You can override this anytime by setting `OUTPUT_FORMAT` in `.env`.

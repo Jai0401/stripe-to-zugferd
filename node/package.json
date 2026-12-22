@@ -1,7 +1,7 @@
 {
   "name": "stripe-to-zugferd-node",
   "version": "1.0.0",
-  "description": "Turn Stripe invoice.finalized webhooks into XSD-verified ZUGFeRD 2.3, Factur-X 1.07, XRechnung 3.0 & Peppol BIS 3.0 EU e-invoices.",
+  "description": "Turn Stripe invoice.finalized webhooks into XSD-verified ZUGFeRD 2.5, Factur-X 1.09, XRechnung 3.0 & Peppol BIS 3.0 EU e-invoices.",
   "type": "module",
   "main": "src/server.js",
   "engines": {

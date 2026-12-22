@@ -12,7 +12,7 @@ function loadFixture(name) {
   return JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8"));
 }
 
-test("maps German B2B Stripe invoice (19% MwSt) to ZUGFeRD 2.3", () => {
+test("maps German B2B Stripe invoice (19% MwSt) to ZUGFeRD 2.5", () => {
   const stripeInv = loadFixture("stripe_invoice_de.json");
   const mapped = mapStripeInvoiceToEN16931(stripeInv, defaultSellerFromEnv({}));
 
@@ -28,7 +28,7 @@ test("maps German B2B Stripe invoice (19% MwSt) to ZUGFeRD 2.3", () => {
   assert.equal(mapped.tax_breakdown[0].vat_rate, 19);
 });
 
-test("maps French B2B Stripe invoice (20% TVA + SIRET) to Factur-X 1.07", () => {
+test("maps French B2B Stripe invoice (20% TVA + SIRET) to Factur-X 1.09", () => {
   const stripeInv = loadFixture("stripe_invoice_fr.json");
   const mapped = mapStripeInvoiceToEN16931(stripeInv, defaultSellerFromEnv({}));
 
