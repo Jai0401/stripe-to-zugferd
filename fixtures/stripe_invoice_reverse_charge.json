@@ -1,0 +1,48 @@
+{
+  "id": "in_1QxNL00000000003",
+  "object": "invoice",
+  "number": "INV-2026-1044",
+  "currency": "eur",
+  "created": 1797840000,
+  "due_date": 1799049600,
+  "customer_name": "Polder Labs B.V.",
+  "customer_email": "finance@polderlabs.nl",
+  "customer_tax_exempt": "reverse",
+  "customer_address": {
+    "line1": "Herengracht 182",
+    "postal_code": "1016 BR",
+    "city": "Amsterdam",
+    "country": "NL"
+  },
+  "customer_tax_ids": [
+    {
+      "type": "eu_vat",
+      "value": "NL123456789B01"
+    }
+  ],
+  "customer_metadata": {},
+  "metadata": {
+    "buyer_reference": "NL-PO-4402"
+  },
+  "lines": {
+    "data": [
+      {
+        "id": "il_nl_001",
+        "description": "Annual Platform License (EU Reverse Charge)",
+        "quantity": 1,
+        "amount": 49900,
+        "currency": "eur",
+        "price": {
+          "unit_amount": 49900
+        },
+        "tax_rates": [],
+        "tax_amounts": []
+      }
+    ]
+  },
+  "subtotal": 49900,
+  "tax": 0,
+  "total": 49900,
+  "amount_due": 49900,
+  "invoice_pdf": "https://pay.stripe.com/invoice/example/pdf"
+}

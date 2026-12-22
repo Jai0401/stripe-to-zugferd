@@ -1,0 +1,80 @@
+{
+  "id": "in_1QxDE00000000001",
+  "object": "invoice",
+  "number": "INV-2026-1042",
+  "currency": "eur",
+  "created": 1797840000,
+  "due_date": 1799049600,
+  "customer_name": "Isar Werkstoffe GmbH",
+  "customer_email": "buchhaltung@isar-werkstoffe.de",
+  "customer_tax_exempt": "none",
+  "customer_address": {
+    "line1": "Maximilianstr. 42",
+    "postal_code": "80539",
+    "city": "Muenchen",
+    "country": "DE"
+  },
+  "customer_tax_ids": [
+    {
+      "type": "eu_vat",
+      "value": "DE298765432"
+    }
+  ],
+  "customer_metadata": {},
+  "metadata": {
+    "buyer_reference": "PO-2026-8841"
+  },
+  "lines": {
+    "data": [
+      {
+        "id": "il_de_001",
+        "description": "Cloud Platform Pro Plan (Dec 2026)",
+        "quantity": 1,
+        "amount": 19900,
+        "currency": "eur",
+        "price": {
+          "unit_amount": 19900
+        },
+        "tax_rates": [
+          {
+            "percentage": 19
+          }
+        ],
+        "tax_amounts": [
+          {
+            "amount": 3781,
+            "tax_rate": "txr_de_19",
+            "inclusive": false
+          }
+        ]
+      },
+      {
+        "id": "il_de_002",
+        "description": "Additional Team Seats",
+        "quantity": 3,
+        "amount": 7500,
+        "currency": "eur",
+        "price": {
+          "unit_amount": 2500
+        },
+        "tax_rates": [
+          {
+            "percentage": 19
+          }
+        ],
+        "tax_amounts": [
+          {
+            "amount": 1425,
+            "tax_rate": "txr_de_19",
+            "inclusive": false
+          }
+        ]
+      }
+    ]
+  },
+  "subtotal": 27400,
+  "tax": 5206,
+  "total": 32606,
+  "amount_due": 32606,
+  "invoice_pdf": "https://pay.stripe.com/invoice/example/pdf"
+}

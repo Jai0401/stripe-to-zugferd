@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.local
+out/
+.DS_Store

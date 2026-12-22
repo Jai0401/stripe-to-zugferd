@@ -1,0 +1,60 @@
+{
+  "id": "in_1QxFR00000000002",
+  "object": "invoice",
+  "number": "INV-2026-1043",
+  "currency": "eur",
+  "created": 1797840000,
+  "due_date": 1799049600,
+  "customer_name": "Atelier Lumiere SAS",
+  "customer_email": "compta@atelier-lumiere.fr",
+  "customer_tax_exempt": "none",
+  "customer_address": {
+    "line1": "18 Rue de Rivoli",
+    "postal_code": "75004",
+    "city": "Paris",
+    "country": "FR"
+  },
+  "customer_tax_ids": [
+    {
+      "type": "eu_vat",
+      "value": "FR40303265045"
+    }
+  ],
+  "customer_metadata": {
+    "siret": "73282932000074"
+  },
+  "metadata": {
+    "buyer_reference": "CMD-FR-2026-19"
+  },
+  "lines": {
+    "data": [
+      {
+        "id": "il_fr_001",
+        "description": "Abonnement Analytics Entreprise (Decembre 2026)",
+        "quantity": 1,
+        "amount": 29900,
+        "currency": "eur",
+        "price": {
+          "unit_amount": 29900
+        },
+        "tax_rates": [
+          {
+            "percentage": 20
+          }
+        ],
+        "tax_amounts": [
+          {
+            "amount": 5980,
+            "tax_rate": "txr_fr_20",
+            "inclusive": false
+          }
+        ]
+      }
+    ]
+  },
+  "subtotal": 29900,
+  "tax": 5980,
+  "total": 35880,
+  "amount_due": 35880,
+  "invoice_pdf": "https://pay.stripe.com/invoice/example/pdf"
+}
