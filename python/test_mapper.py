@@ -72,6 +72,18 @@ class StripeMapperTests(unittest.TestCase):
         self.assertEqual(mapped["type_code"], "381")
         self.assertEqual(mapped["grand_total_amount"], 326.06)
 
+    def test_tax_inclusive_three_by_ten_eur_avoids_br_co_15(self):
+        inv = load_fixture("stripe_invoice_de_tax_inclusive.json")
+        mapped = map_stripe_invoice_to_en16931(inv, default_seller_from_env({}))
+
+        self.assertEqual(pick_output_format(inv, "auto"), "xrechnung_ubl")
+        self.assertEqual(mapped["seller"]["contact_phone"], "+49 30 55501920")
+        self.assertEqual(mapped["line_items"][0]["unit_price"], 8.4)
+        self.assertEqual(mapped["line_items"][0]["line_total"], 25.2)
+        self.assertEqual(mapped["tax_basis_total_amount"], 25.2)
+        self.assertEqual(mapped["tax_total_amount"], 4.79)
+        self.assertEqual(mapped["grand_total_amount"], 29.99)
+
 
 if __name__ == "__main__":
     unittest.main()

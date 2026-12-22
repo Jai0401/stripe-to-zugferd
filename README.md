@@ -29,7 +29,10 @@ Compliant PDF/A-3 or UBL/CII XML saved to ./out/
 
 ## Instant 10-Second Dry-Run (No API Key or Stripe Account Needed)
 
-Both dry-run scripts map all 3 sample Stripe fixtures (`DE 19% MwSt`, `FR 20% TVA + SIRET`, `DE -> NL Reverse Charge`) and validate them live against FacturMint's free `/api/v1/check-draft` endpoint.
+Both dry-run scripts map all 4 sample Stripe fixtures (`DE 19% MwSt`, `DE 19% tax-inclusive XRechnung 3.0`, `FR 20% TVA + SIRET`, `DE -> NL Reverse Charge`) and validate them live against FacturMint's free `/api/v1/check-draft` endpoint.
+
+> **Tax-inclusive rounding (`BR-CO-15`) & XRechnung seller phone (`BR-DE-6`):**
+> Stripe's tax-inclusive lines (for example `3 seats x €10.00 gross` at 19% VAT) can trigger a 1-cent `BR-CO-15` rejection in KoSIT if totals are summed from gross amounts. Both mappers convert tax-inclusive lines to integer-cent net prices (`€8.40`), derive document totals from rounded lines (`€25.20 net + €4.79 VAT = €29.99`), and emit `SELLER_CONTACT_PHONE` (`BT-42`) so German XRechnung 3.0 invoices pass KoSIT rules cleanly.
 
 **Node.js (20+):**
 ```bash

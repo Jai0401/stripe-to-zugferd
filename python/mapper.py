@@ -86,6 +86,7 @@ def default_seller_from_env(env: Mapping[str, str] | None = None) -> dict[str, A
         "vat_id": src.get("SELLER_VAT_ID") or "DE318459201",
         "registration_id": src.get("SELLER_REGISTRATION_ID") or "HRB 184291 B",
         "contact_name": src.get("SELLER_CONTACT_NAME") or "Billing Team",
+        "contact_phone": src.get("SELLER_CONTACT_PHONE") or "+49 30 55501920",
         "contact_email": contact_email,
         "email": contact_email,
         "iban": src.get("SELLER_IBAN") or "DE89370400440532013000",
@@ -166,21 +167,46 @@ def map_stripe_invoice_to_en16931(
             qty = Decimal("1")
         raw_amount_cents = int(line.get("amount") or 0)
         abs_amount_cents = abs(raw_amount_cents) if is_credit_note else raw_amount_cents
-        line_net = _d(Decimal(abs_amount_cents) / Decimal("100"))
 
-        candidate_unit = line.get("unit_amount_excluding_tax")
-        if candidate_unit is None:
-            candidate_unit = (line.get("price") or {}).get("unit_amount")
-
-        if candidate_unit is not None and _d((Decimal(str(candidate_unit)) / Decimal("100")) * qty) == line_net:
-            unit_price = _d(Decimal(str(candidate_unit)) / Decimal("100"))
-        else:
-            unit_price = _d(Decimal(abs_amount_cents) / qty / Decimal("100"))
-
-        computed_net = _d(unit_price * qty)
         vat_category, vat_rate = _extract_line_vat(
             line, stripe_invoice, seller_country, buyer_country, buyer_vat_id
         )
+
+        # Handle tax-inclusive Stripe lines in exact integer cents to avoid BR-CO-15 1-cent errors.
+        inclusive_tax_cents = sum(
+            abs(int((ta or {}).get("amount") or 0))
+            for ta in (line.get("tax_amounts") or [])
+            if (ta or {}).get("inclusive")
+        )
+        has_inclusive_rate = any(bool((r or {}).get("inclusive")) for r in (line.get("tax_rates") or []))
+
+        if inclusive_tax_cents > 0:
+            net_cents = abs_amount_cents - inclusive_tax_cents
+            is_inclusive = True
+        elif has_inclusive_rate and vat_rate > 0:
+            net_cents = int(
+                (Decimal(abs_amount_cents) / (Decimal("1") + vat_rate / Decimal("100"))).quantize(
+                    Decimal("1"), rounding=ROUND_HALF_UP
+                )
+            )
+            is_inclusive = True
+        else:
+            net_cents = abs_amount_cents
+            is_inclusive = False
+
+        candidate_unit = line.get("unit_amount_excluding_tax")
+        if candidate_unit is None and not is_inclusive:
+            candidate_unit = (line.get("price") or {}).get("unit_amount")
+
+        if candidate_unit is not None and int(
+            (Decimal(str(candidate_unit)) * qty).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+        ) == net_cents:
+            unit_price_cents = Decimal(str(candidate_unit))
+        else:
+            unit_price_cents = (Decimal(net_cents) / qty).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+
+        unit_price = _d(unit_price_cents / Decimal("100"))
+        computed_net = _d((unit_price_cents * qty) / Decimal("100"))
 
         key = (vat_category, vat_rate)
         tax_groups[key] = _d(tax_groups.get(key, Decimal("0.00")) + computed_net)
@@ -233,6 +259,7 @@ def map_stripe_invoice_to_en16931(
             "vat_id": str(seller_cfg.get("vat_id") or ""),
             "registration_id": str(seller_cfg.get("registration_id") or ""),
             "contact_name": str(seller_cfg.get("contact_name") or ""),
+            "contact_phone": str(seller_cfg.get("contact_phone") or ""),
             "contact_email": str(seller_cfg.get("contact_email") or seller_email),
             "email": seller_email,
             "endpoint_id": seller_email,

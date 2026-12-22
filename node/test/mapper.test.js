@@ -69,3 +69,16 @@ test("maps negative Stripe invoice total to EN 16931 credit note (381)", () => {
   assert.equal(mapped.type_code, "381");
   assert.equal(mapped.grand_total_amount, 326.06);
 });
+
+test("handles tax-inclusive 3x10 EUR Stripe invoice cleanly without BR-CO-15 mismatch", () => {
+  const stripeInv = loadFixture("stripe_invoice_de_tax_inclusive.json");
+  const mapped = mapStripeInvoiceToEN16931(stripeInv, defaultSellerFromEnv({}));
+
+  assert.equal(pickOutputFormat(stripeInv, "auto"), "xrechnung_ubl");
+  assert.equal(mapped.seller.contact_phone, "+49 30 55501920");
+  assert.equal(mapped.line_items[0].unit_price, 8.4);
+  assert.equal(mapped.line_items[0].line_total, 25.2);
+  assert.equal(mapped.tax_basis_total_amount, 25.2);
+  assert.equal(mapped.tax_total_amount, 4.79);
+  assert.equal(mapped.grand_total_amount, 29.99);
+});

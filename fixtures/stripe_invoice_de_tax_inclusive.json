@@ -1,0 +1,59 @@
+{
+  "id": "in_1QxDEINC00000004",
+  "object": "invoice",
+  "number": "INV-2026-1045",
+  "currency": "eur",
+  "created": 1797840000,
+  "due_date": 1799049600,
+  "customer_name": "Stadtwerke Musterstadt GmbH",
+  "customer_email": "e-rechnung@stadtwerke-musterstadt.de",
+  "customer_tax_exempt": "none",
+  "customer_address": {
+    "line1": "Rathausplatz 3",
+    "postal_code": "10178",
+    "city": "Berlin",
+    "country": "DE"
+  },
+  "customer_tax_ids": [
+    {
+      "type": "eu_vat",
+      "value": "DE123456789"
+    }
+  ],
+  "customer_metadata": {},
+  "metadata": {
+    "buyer_reference": "991-12345-73"
+  },
+  "lines": {
+    "data": [
+      {
+        "id": "il_de_inc_001",
+        "description": "Team Seat (19% VAT inclusive)",
+        "quantity": 3,
+        "amount": 3000,
+        "currency": "eur",
+        "price": {
+          "unit_amount": 1000
+        },
+        "tax_rates": [
+          {
+            "percentage": 19,
+            "inclusive": true
+          }
+        ],
+        "tax_amounts": [
+          {
+            "amount": 479,
+            "tax_rate": "txr_de_19_inc",
+            "inclusive": true
+          }
+        ]
+      }
+    ]
+  },
+  "subtotal": 3000,
+  "tax": 479,
+  "total": 3000,
+  "amount_due": 3000,
+  "invoice_pdf": "https://pay.stripe.com/invoice/example/pdf"
+}

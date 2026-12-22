@@ -77,6 +77,7 @@ export function defaultSellerFromEnv(env = process.env) {
     vat_id: env.SELLER_VAT_ID || "DE318459201",
     registration_id: env.SELLER_REGISTRATION_ID || "HRB 184291 B",
     contact_name: env.SELLER_CONTACT_NAME || "Billing Team",
+    contact_phone: env.SELLER_CONTACT_PHONE || "+49 30 55501920",
     contact_email: env.SELLER_CONTACT_EMAIL || "billing@example.de",
     email: env.SELLER_CONTACT_EMAIL || "billing@example.de",
     iban: env.SELLER_IBAN || "DE89370400440532013000",
@@ -152,23 +153,7 @@ export function mapStripeInvoiceToEN16931(stripeInvoice, sellerInput) {
     const qty = Number(line.quantity ?? 1) || 1;
     const rawAmountCents = Number(line.amount ?? 0);
     const absAmountCents = isCreditNote ? Math.abs(rawAmountCents) : rawAmountCents;
-    const lineNet = round2(absAmountCents / 100);
 
-    let unitPrice;
-    const candidateUnit =
-      line.unit_amount_excluding_tax != null
-        ? Number(line.unit_amount_excluding_tax)
-        : line.price?.unit_amount != null
-          ? Number(line.price.unit_amount)
-          : null;
-
-    if (candidateUnit != null && round2((candidateUnit / 100) * qty) === lineNet) {
-      unitPrice = round2(candidateUnit / 100);
-    } else {
-      unitPrice = round2(absAmountCents / qty / 100);
-    }
-
-    const computedNet = round2(unitPrice * qty);
     const { vat_category, vat_rate } = extractLineVat(
       line,
       stripeInvoice,
@@ -176,6 +161,43 @@ export function mapStripeInvoiceToEN16931(stripeInvoice, sellerInput) {
       buyerCountry,
       buyerVatId
     );
+
+    // Handle tax-inclusive Stripe lines in exact integer cents to avoid BR-CO-15 1-cent errors.
+    const inclusiveTaxCents = (line.tax_amounts || []).reduce(
+      (sum, ta) => (ta?.inclusive ? sum + Math.abs(Number(ta.amount ?? 0)) : sum),
+      0
+    );
+    const hasInclusiveRate = (line.tax_rates || []).some((r) => Boolean(r?.inclusive));
+
+    let netCents;
+    let isInclusive = false;
+    if (inclusiveTaxCents > 0) {
+      netCents = absAmountCents - inclusiveTaxCents;
+      isInclusive = true;
+    } else if (hasInclusiveRate && vat_rate > 0) {
+      netCents = Math.round(absAmountCents / (1 + vat_rate / 100));
+      isInclusive = true;
+    } else {
+      netCents = absAmountCents;
+    }
+
+    const lineNet = round2(netCents / 100);
+    let unitPriceCents;
+    const candidateUnit =
+      line.unit_amount_excluding_tax != null
+        ? Number(line.unit_amount_excluding_tax)
+        : !isInclusive && line.price?.unit_amount != null
+          ? Number(line.price.unit_amount)
+          : null;
+
+    if (candidateUnit != null && Math.round(candidateUnit * qty) === netCents) {
+      unitPriceCents = candidateUnit;
+    } else {
+      unitPriceCents = Math.round(netCents / qty);
+    }
+
+    const unitPrice = round2(unitPriceCents / 100);
+    const computedNet = round2((unitPriceCents * qty) / 100);
 
     const groupKey = `${vat_category}:${vat_rate.toFixed(2)}`;
     const prev = taxGroups.get(groupKey) || {
@@ -234,6 +256,7 @@ export function mapStripeInvoiceToEN16931(stripeInvoice, sellerInput) {
       vat_id: seller.vat_id,
       registration_id: seller.registration_id || "",
       contact_name: seller.contact_name || "",
+      contact_phone: seller.contact_phone || "",
       contact_email: seller.contact_email || seller.email || "",
       email: seller.email || seller.contact_email || "",
       endpoint_id: seller.email || seller.contact_email || "",
